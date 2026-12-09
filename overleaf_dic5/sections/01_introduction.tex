@@ -1,0 +1,34 @@
+\section{Introduction}
+% A2Z Outline Mapping: G (General) -> H (However) -> I (In literature) -> J (Judgement) -> K (Keypoint) -> L (List organization)
+
+\subsection{General Context and Operational Landscape (G)}
+With the explosive growth of cloud-native infrastructure, hybrid enterprise networks, and automated adversary tooling, corporate Security Operations Centers (SOCs) have experienced rapid expansion in Security Information and Event Management (SIEM) and Extended Detection and Response (XDR) telemetry. According to the IBM Cost of a Data Breach Report 2026, global average breach costs reached \$4.99 million with a 247-day containment lifecycle, while AI-assisted security workflows reduced breach lifecycles by 65 days~\cite{ibm2026breach}. Concurrently, Mandiant M-Trends 2026 reports a global median attacker dwell time of 14 days~\cite{mandiant2026mtrends}. In this high-velocity environment, Tier-1 SOC analysts must rapidly triage incoming alerts into True Positives (TP), Benign Positives (BP), or False Positives (FP)~\cite{alahmadi2022falsepositives}, guided by standardized frameworks such as MITRE ATT\&CK and NIST SP 800-61 Rev.~3~\cite{nist2025sp80061r3}.
+
+\subsection{Limitations of Existing Systems and Baseline Gaps (H)}
+However, real-world enterprise telemetry exhibits extreme class imbalance and semantic complexity. On Microsoft GUIDE (707,000 incidents across 6,100 tenants), True Positives account for only 20.6\% of incidents, whereas Benign Positives (49.0\%) and False Positives (30.4\%) dominate~\cite{freitas2024cgr}. In our prior work (AI SOC Analyst Agent 1.0), we combined a calibrated Gradient Boosted Decision Tree (GBDT) classifier, dense MITRE ATT\&CK STIX 2.1 retrieval, and a bounded ReAct loop ($B \le 5$) with an Evidence Gate, reducing the 40.4\% TP False Negative Rate (FNR) of standalone LLM agents~\cite{tsegai2026aida} to 6.8\% at 0.895 Macro-F1. Despite this progress, three critical bottlenecks restrict deployment at 2026--2027 enterprise scale:
+\begin{enumerate}
+    \item \textbf{Fragmented Multi-Hop Semantics:} Flat dense vector RAG retrieves isolated technique chunks, failing to model relational kill-chain dependencies across multi-table logs (plateauing at 0.812 reward on ExCyTIn-Bench~\cite{wu2026excytin}).
+    \item \textbf{Unbounded Distribution-Shift Risk:} Heuristic score fusion with a fixed safety margin ($\delta = 0.05$) provides no formal finite-sample coverage guarantee when encountering unseen customer tenants or evolving adversarial tactics.
+    \item \textbf{Rigid Test-Time Compute Allocation:} A fixed ReAct budget ($B \le 5$) cannot adaptively allocate deeper multi-hop queries for ambiguous multi-stage intrusions while terminating early on clear-cut benign alerts.
+\end{enumerate}
+
+\subsection{Literature Taxonomy: From Old to New (I)}
+In literature, automated SOC alert triage has evolved along three major trajectories from simple statistical rules to autonomous agentic systems: (1) \textit{Static Rule Engines and Tabular ML Classifiers} such as GBDT with TreeSHAP~\cite{freitas2024cgr} and MITRE-mapped severity ranking~\cite{garcia2025rosca}; (2) \textit{Flat RAG and Tool-Augmented LLM Agents} including multi-agent debate~\cite{wei2025cortex}, ReAct triage agents~\cite{tsegai2026aida}, and STIX-grounded retrieval~\cite{lekssays2025techniquerag}; and (3) \textit{Emerging 2026--2027 Paradigms} encompassing Graph-Augmented Agentic RAG~\cite{edge2024graphrag,singh2025agenticrag}, Distribution-Free Conformal Prediction~\cite{conformal_ids_2025}, and Uncertainty-Driven Test-Time Planning~\cite{master_mcts_2025}.
+
+\subsection{Judgement and Paradigm Assessment (J)}
+A critical judgement of existing paradigms reveals complementary strengths and weaknesses: tabular ML excels in sub-second calibrated priors ($<0.04$\,s) but lacks kill-chain reasoning; flat LLM agents provide natural language synthesis but suffer from empty-query premature closure (40.4\% FNR) and high API costs (\$24/alert in multi-agent debate~\cite{wei2025cortex}); and heuristic human-in-the-loop thresholds fail to prevent automation complacency~\cite{tilbury2026vigilance} under cross-tenant drift.
+
+\subsection{Keypoint: Core Novelty and Contributions (K)}
+To bridge these gaps, we propose \textbf{AI SOC Analyst Agent 2.0}, anchored on the central research hypothesis that \textit{combining structured kill-chain graph retrieval, distribution-free conformal uncertainty quantification, and cost-aware adaptive test-time planning enables mathematically guaranteed escalation safety alongside superior multi-hop investigation depth}. Specifically, our research positioning is formalized as:
+\begin{equation}
+\underbrace{\text{Graph-Agentic RAG}}_{\text{T1: Structured Evidence}} + \underbrace{\text{Conformal UQ}}_{\text{T2: Guaranteed Reliability}} + \underbrace{\text{Adaptive Planning}}_{\text{T3: Cost-Aware Action}}
+\end{equation}
+marking a paradigm shift \textit{from fixed-budget heuristic ReAct triage to uncertainty-calibrated, graph-grounded active cyber investigation}. Our key contributions are:
+\begin{itemize}
+    \item \textbf{T1 (Kill-Chain Graph-Agentic RAG):} Replacing flat chunk retrieval with a bipartite Entity--ATT\&CK knowledge graph for multi-hop relational log synthesis.
+    \item \textbf{T2 (Conformal Uncertainty Escalation):} Replacing heuristic fusion margins with split/adaptive conformal prediction sets yielding finite-sample coverage guarantees ($1 - \alpha$) under cross-tenant shift.
+    \item \textbf{T3 (Uncertainty-Driven Adaptive Planning):} Replacing fixed $B \le 5$ ReAct loops with an expected information-gain planner that dynamically scales test-time SQL queries under latency and token budgets.
+\end{itemize}
+
+\subsection{Organization of the Paper (L)}
+The remainder of this paper is organized as follows. Section~II reviews related work across SOC domain literature and the three core AI success paths, culminating in a structured SWOT and $4 \times 5$ comparative matrix. Section~III details the Proposed Scheme (PA--PM), including system design, mathematical formulation, algorithmic workflow, and simulation plan.

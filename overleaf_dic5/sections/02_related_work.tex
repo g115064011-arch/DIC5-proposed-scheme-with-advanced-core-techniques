@@ -1,0 +1,91 @@
+\section{Related Work}
+% A2Z Outline Mapping: M (Methods: old to new, simple to complex) -> N (New proposed) -> O (Organize: Judgement, SWOT, 4x5 table)
+
+Automated SOC alert triage sits at the intersection of cybersecurity domain operations and three rapidly evolving Deep Learning Success Paths: Knowledge-Augmented Agentic Reasoning (P6), Uncertainty Quantification (P7), and Adaptive Test-Time Planning (P8). Following the A2Z methodology, we survey foundational and emerging methods from old to new and from simple to complex, preserving full mathematical derivations and system integration details for Section~III.
+
+\subsection{Methods: From Classical Triage to Frontier AI Techniques (M)}
+
+\subsubsection{Domain Foundation: Rule-Based and Tabular ML SOC Triage}
+Early enterprise SOC automation relied on deterministic SIEM correlation rules and manual MITRE ATT\&CK mappings. As alert volumes scaled, Alahmadi et al.~\cite{alahmadi2022falsepositives} demonstrated through practitioner interviews that up to 99\% of raised alarms are non-actionable, with Benign Positives (authorized administrative activity) outnumbering true sensor False Positives. To mitigate this alert fatigue, Sadlek et al.~\cite{sadlek2025severity} introduced kill-chain attack graph severity scoring, reducing mean-time-to-respond (MTTR) by 38\% compared to threshold filtering, while NIST SP 800-61 Rev.~3~\cite{nist2025sp80061r3} codified risk-prioritized incident handling around the CSF 2.0 lifecycle.
+
+Moving from static heuristics to statistical machine learning, Freitas et al.~\cite{freitas2024cgr} proposed Copilot Guided Response (CGR), applying Gradient Boosted Decision Trees (GBDT) with TreeSHAP explanations across Microsoft GUIDE telemetry (707,000 incidents). CGR achieves sub-40\,ms inference and a Macro-F1 above 0.87, offering strong tabular calibration. Similarly, Garcia et al.~\cite{garcia2025rosca} proposed ROSCA to correlate alerts with MITRE ATT\&CK techniques. However, as Arp et al.~\cite{arp2022dos} caution, security ML models remain vulnerable to cross-tenant data leakage and temporal distribution shift, and tabular classifiers inherently lack semantic reasoning across multi-hop relational logs.
+
+\subsubsection{T1 Evolution: From Flat Dense RAG to Graph-Agentic RAG (Success Path P6)}
+To bridge semantic gaps, tool-augmented LLM agents emerged. Wei et al.~\cite{wei2025cortex} introduced CORTEX, a multi-agent debate framework that improves investigation consensus but incurs prohibitive API costs ($\approx$\$24 per complex incident). Tsegai et al.~\cite{tsegai2026aida} evaluated five tool-using ReAct agent architectures in AIDA and uncovered a systemic vulnerability: when initial log queries return empty sets, all five agents prematurely terminate and misclassify True Positives as False Positives, yielding a TP FNR of at least 40.4\%. On the multi-hop benchmark ExCyTIn-Bench (57 relational log tables), Wu et al.~\cite{wu2026excytin} showed that state-of-the-art investigation rewards plateau at 0.606.
+
+To ground LLM reasoning in curated threat intelligence, Lekssays et al.~\cite{lekssays2025techniquerag} proposed TechniqueRAG, retrieving structured STIX 2.1 objects to improve MITRE ATT\&CK annotation by 19\% over zero-shot baselines. Yet flat chunk-based RAG struggles with global and multi-hop queries across interconnected entities. Edge et al.~\cite{edge2024graphrag} addressed this limitation with GraphRAG, extracting entity knowledge graphs and hierarchical community summaries to outperform naive vector RAG on global sensemaking tasks. Extending this trajectory, Singh et al.~\cite{singh2025agenticrag} surveyed Agentic RAG architectures that embed reflection, planning, and iterative graph traversal inside retrieval loops—directly motivating our T1 upgrade from flat STIX 2.1 lookup to Kill-Chain Graph-Agentic RAG.
+
+\subsubsection{T2 Evolution: From Heuristic Calibration to Conformal Uncertainty Quantification (Success Path P7)}
+Reliable human-in-the-loop (HITL) escalation is essential in SOC operations because unrestricted automation induces vigilance decrements: Tilbury and Flowerday~\cite{tilbury2026vigilance} found in a longitudinal study across four SOCs that analysts routinely approving automated verdicts suffer a 31\% drop in anomaly detection sensitivity over six months. Prior systems relied on uncalibrated softmax scores, isotonic regression, or fixed heuristic margins (such as $\delta = 0.05$ in our DIC4 baseline). While effective on in-distribution validation splits, heuristic thresholds degrade silently under concept drift or unseen customer tenants.
+
+Distribution-free Conformal Prediction (CP) offers a rigorous alternative by constructing prediction sets $\mathcal{C}(x) \subseteq \{\text{TP}, \text{BP}, \text{FP}\}$ guaranteed to contain the true label with probability at least $1 - \alpha$ under exchangeability. Recent cybersecurity literature has adapted CP to adversarial and streaming telemetry: Zhang et al.~\cite{conformal_ids_2025} proposed traffic-aware conformal calibration with attack-orbit invariance for robust intrusion detection, maintaining coverage guarantees even under feature perturbations. Integrating CP into SOC triage transforms ad-hoc escalation thresholds into mathematically auditable uncertainty sets.
+
+\subsubsection{T3 Evolution: From Fixed-Budget ReAct to Adaptive Test-Time Planning (Success Path P8)}
+Standard ReAct agents allocate a uniform, fixed step budget (e.g., $B \le 5$ hops in DIC4) regardless of incident complexity. This static allocation either wastes LLM tokens on obvious Benign Positives or truncates deep lateral-movement investigations prematurely. Recent 2025--2026 test-time compute scaling research reframes agent planning as sequential decision-making under uncertainty. Gan et al.~\cite{master_mcts_2025} introduced MASTER, using LLM-specialized Monte Carlo Tree Search (MCTS) to dynamically allocate reasoning and tool recruitment based on task complexity. Similarly, Wang et al.~\cite{mcts_judge_2025} demonstrated in MCTS-Judge that hybrid tree-search policies significantly improve evaluation accuracy while constraining token overhead. Pairing test-time tree/information-gain planning with conformal uncertainty allows an agent to actively query additional log tables only when prediction-set ambiguity remains high.
+
+\subsection{New Proposed Trend and Novelty (N)}
+The convergence of 2026--2027 research points away from monolithic LLM prompting toward \textit{neuro-symbolic, uncertainty-aware agentic systems}. While prior works address GraphRAG~\cite{edge2024graphrag}, Conformal IDS~\cite{conformal_ids_2025}, or MCTS planning~\cite{master_mcts_2025} in isolation, no existing SOC triage framework unifies all three into a single closed-loop architecture. Our novelty lies in coupling: (1) a bipartite Entity--ATT\&CK Graph-Agentic RAG engine (T1) for multi-hop relational evidence synthesis, (2) a split-conformal prediction layer (T2) that quantifies cross-tenant ambiguity via prediction-set cardinality $|\mathcal{C}(x)| > 1$, and (3) an uncertainty-driven adaptive planner (T3) that triggers targeted SQL log acquisitions specifically to shrink conformal ambiguity before escalating to Tier-2 analysts.
+
+\subsection{Organize: Article Summary, SWOT, and $4\times 5$ Comparative Matrix (O)}
+Table~\ref{tab:article_summary} summarizes the core literature spanning SOC domain benchmarks and our three advanced AI success paths. Based on our critical judgement, Table~\ref{tab:swot} presents a structured SWOT analysis across the four major methodological families, followed by the $4 \times 5$ comparative matrix in Table~\ref{tab:4x5_matrix} contrasting Traditional Rules, Standalone GBDT, Standalone ReAct LLM, DIC4 Baseline (1.0), and our Proposed AI SOC Agent 2.0 across four operational dimensions.
+
+\begin{table*}[t]
+\centering
+\caption{Article Summary Table Across SOC Domain Literature and Core AI Success Paths (T1--T3)}
+\label{tab:article_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llp{3.0cm}p{3.2cm}p{3.8cm}p{3.5cm}@{}}
+\toprule
+\textbf{Paper / Source} & \textbf{Year} & \textbf{Path / Domain} & \textbf{Core Technique} & \textbf{Key Results} & \textbf{Limitations / Gap} \\
+\midrule
+Alahmadi et al.~\cite{alahmadi2022falsepositives} & 2022 & SOC Domain & Qualitative Practitioner Study & 99\% alerts non-actionable; BP $>$ FP & No automated triage architecture \\
+Freitas et al. (CGR)~\cite{freitas2024cgr} & 2024 & Tabular ML (GUIDE) & GBDT + TreeSHAP & Macro-F1 $> 0.87$, $<0.04$\,s latency & No multi-hop kill-chain reasoning \\
+Edge et al. (GraphRAG)~\cite{edge2024graphrag} & 2024 & T1: P6 (GraphRAG) & Entity KG + Leiden Summaries & Outperforms naive RAG on global QFS & High indexing cost; untested on SQL logs \\
+Lekssays et al.~\cite{lekssays2025techniquerag} & 2025 & T1: P6 + Security & STIX 2.1 TechniqueRAG & $+19\%$ ATT\&CK mapping accuracy & Flat chunk retrieval; no log planning \\
+Singh et al.~\cite{singh2025agenticrag} & 2025 & T1: P6 (Agentic RAG) & Reflective Multi-Agent RAG Survey & Taxonomy of dynamic retrieval loops & Lacks formal UQ guarantees \\
+Wei et al. (CORTEX)~\cite{wei2025cortex} & 2025 & SOC LLM Agents & Multi-LLM Debate & Improved consensus on complex alerts & $\approx\$24$/alert API cost; slow \\
+Zhang et al.~\cite{conformal_ids_2025} & 2025 & T2: P7 (Conformal) & Traffic-Aware Conformal IDS & Finite-sample coverage under drift & Classifier-only; no agentic tool use \\
+Gan et al. (MASTER)~\cite{master_mcts_2025} & 2025 & T3: P8 (Test-Time) & LLM-Specialized MCTS & SOTA on multi-hop HotpotQA/WebShop & Not calibrated for SOC asymmetric cost \\
+Tsegai et al. (AIDA)~\cite{tsegai2026aida} & 2026 & SOC LLM Agents & 5 Tool-Using ReAct Agents & Exposes $\ge 40.4\%$ TP FNR failure mode & Lacks statistical priors \& Evidence Gate \\
+Wu et al.~\cite{wu2026excytin} & 2026 & SOC Benchmark & ExCyTIn-Bench (57 SQL tables) & SOTA reward plateaus at $0.606$ & Highlights multi-hop planning ceiling \\
+Tilbury \& Flowerday~\cite{tilbury2026vigilance} & 2026 & SOC Human Factors & Longitudinal Field Study & $-31\%$ sensitivity from complacency & Mandates calibrated HITL boundaries \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{SWOT Judgement Across SOC Triage Paradigms}
+\label{tab:swot}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}p{2.2cm}p{2.8cm}p{2.8cm}@{}}
+\toprule
+\textbf{Paradigm} & \textbf{Strengths / Opportunities} & \textbf{Weaknesses / Threats} \\
+\midrule
+\textbf{Tabular ML (GBDT)} & Sub-second speed; calibrated priors; immune to empty-query bugs. & Blind to multi-hop log semantics; vulnerable to cross-tenant shift. \\
+\textbf{Flat ReAct LLM} & Flexible natural language synthesis; zero-shot SQL generation. & 40.4\% FNR on empty queries; high token cost; uncalibrated confidence. \\
+\textbf{DIC4 Baseline (1.0)} & Evidence Gate cuts FNR to 6.8\%; RFC 2119 auditability. & Flat STIX RAG; fixed $B \le 5$ budget; heuristic $\delta=0.05$ margin. \\
+\textbf{Proposed 2.0 (T1+T2+T3)} & Graph-grounded multi-hop reasoning; finite-sample CP coverage; adaptive budget. & Graph index maintenance overhead; requires calibration split per tenant. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{$4 \times 5$ Comparative Matrix of SOC Alert Triage Architectures}
+\label{tab:4x5_matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Evaluation Dimension} & \textbf{Rule Engine} & \textbf{Standalone GBDT} & \textbf{Standalone ReAct LLM} & \textbf{DIC4 Baseline (1.0)} & \textbf{Proposed Agent 2.0} \\
+\midrule
+\textbf{1. Knowledge Representation} & Static Signatures & Tabular Feature Vector & Unstructured Prompt / Flat RAG & Dense STIX 2.1 Chunks & \textbf{Entity--ATT\&CK GraphRAG (T1)} \\
+\textbf{2. Uncertainty \& Escalation} & Fixed Threshold & Softmax / Isotonic & Uncalibrated Verbal Conf. & Heuristic Margin ($\delta=0.05$) & \textbf{Conformal Prediction Sets (T2)} \\
+\textbf{3. Investigation Planning} & None (Single-Pass) & None (Single-Pass) & Unbounded Greedy ReAct & Fixed Budget ($B \le 5$) + Gate & \textbf{Uncertainty-Driven MCTS (T3)} \\
+\textbf{4. Operational Tradeoff} & High FP / High FNR & 18.4\% FNR, 0\% HER & 40.4\% FNR, \$high cost & 6.8\% FNR, 18.2\% HER & \textbf{Target $<5\%$ FNR, $<15\%$ HER} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

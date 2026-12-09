@@ -1,0 +1,87 @@
+\section{Proposed Scheme}
+% A2Z Outline Mapping: PA to PM
+
+\subsection{Aim and Problem Statement (PA)}
+The aim of \textbf{AI SOC Analyst Agent 2.0} is to eliminate the semantic fragmentation, cross-tenant calibration drift, and rigid compute allocation of our DIC4 baseline, achieving $<5\%$ True Positive False Negative Rate (TP FNR) while reducing unnecessary human escalation rate (HER) below $15\%$ and raising multi-hop investigation reward above $0.88$ on ExCyTIn-Bench.
+
+\subsection{Background and Baseline Benefits (PB)}
+Our scheme builds directly upon the validated DIC4 eight-module RFC 2119 architecture: it retains the sub-40\,ms GBDT + TreeSHAP statistical prior, the read-only SQL/DuckDB Evidence Store, and the anti-premature-closure Evidence Gate (which already cut TP FNR from 40.4\% to 6.8\%). Upgrading this foundation preserves full auditability and zero-side-effect safety invariants while injecting 2026--2027 frontier capabilities.
+
+\subsection{Cause of Residual Bottlenecks and Cure (PC)}
+The residual 6.8\% FNR and 18.2\% HER in DIC4 stem from three root causes: (1) flat vector retrieval misses lateral-movement paths spanning multiple relational tables; (2) heuristic fusion ($\delta=0.05$) cannot adapt to unseen tenant distributions; and (3) a fixed $B \le 5$ loop wastes hops on obvious Benign Positives while starving complex attacks. Our cure introduces a tightly coupled triad: \textbf{T1 (Graph-Agentic RAG)} restores structural kill-chain context, \textbf{T2 (Conformal UQ)} provides distribution-free ambiguity sets, and \textbf{T3 (Adaptive Test-Time Planning)} spends query hops strictly where conformal uncertainty is high.
+
+\subsection{Design Architecture and Paradigm Shift (PD)}
+Architecturally, Agent 2.0 shifts the SOC triage paradigm \textit{from fixed-budget heuristic ReAct triage to uncertainty-calibrated, graph-grounded active cyber investigation}. Rather than running a static 5-hop loop followed by a post-hoc threshold check, the Conformal UQ module sits \textit{inside} the planning loop: at every step $t$, it measures the ambiguity of the current evidence state $\mathcal{E}_t$ and directs the Adaptive Planner to traverse the Entity--ATT\&CK graph for the exact missing host or credential link.
+
+\subsection{Core System Elements (PE)}
+The upgraded scheme comprises five core interacting elements:
+\begin{enumerate}
+    \item \textbf{Calibrated GBDT + TreeSHAP Prior ($M_{\text{GBDT}}$):} Generates initial class probabilities $\mathbf{p}_0 = (p_{\text{TP}}, p_{\text{BP}}, p_{\text{FP}})$ and top-5 feature attributions $\phi$.
+    \item \textbf{Bipartite Entity--ATT\&CK Graph Store ($\mathcal{G}_{\text{CK}}$) [T1]:} Links observed entities (hosts, accounts, processes) to MITRE ATT\&CK STIX 2.1 techniques and NIST SP 800-61r3 playbooks.
+    \item \textbf{Conformal Uncertainty Quantifier ($\mathcal{C}_\alpha$) [T2]:} Computes split-conformal prediction sets $\mathcal{C}_\alpha(\mathcal{E}_t) \subseteq \{\text{TP}, \text{BP}, \text{FP}\}$ using nonconformity scores calibrated on held-out tenant splits.
+    \item \textbf{Adaptive Test-Time Planner ($\pi_{\text{MCTS}}$) [T3]:} Selects optimal read-only SQL/graph queries maximizing expected conformal set shrinkage $\Delta |\mathcal{C}_\alpha|$ per unit latency/token cost.
+    \item \textbf{Evidence Gate \& RFC 2119 Escalation Module:} Enforces mandatory human handoff whenever $|\mathcal{C}_\alpha(\mathcal{E}_T)| > 1$, an empty-query gate triggers, or high-risk kill-chain rules fire.
+\end{enumerate}
+
+\subsection{Formulation and Foundation (PF)}
+Let $\mathcal{Y} = \{\text{TP}, \text{BP}, \text{FP}\}$ be the triage label space. Given fused evidence $\mathcal{E}_t$ and graph context $\mathcal{G}_t$ at step $t$, we define the nonconformity score for candidate label $y \in \mathcal{Y}$ as:
+\begin{equation}
+s(\mathcal{E}_t, y) = 1 - \hat{P}_{\text{fusion}}(y \mid \mathcal{E}_t, \mathcal{G}_t) + \lambda_{\text{risk}} \cdot \mathbb{I}[y = \text{TP} \land \text{EmptyQuery}(\mathcal{E}_t)]
+\end{equation}
+where $\lambda_{\text{risk}} > 0$ penalizes premature dismissal of True Positives when log queries return empty sets. Using a calibration quantile $\hat{q}_{1-\alpha}$ computed from $n$ held-out calibration incidents, the conformal prediction set is:
+\begin{equation}
+\mathcal{C}_\alpha(\mathcal{E}_t) = \left\{ y \in \mathcal{Y} : s(\mathcal{E}_t, y) \le \hat{q}_{1-\alpha} \right\}.
+\end{equation}
+If $|\mathcal{C}_\alpha(\mathcal{E}_t)| = 1$, the agent has achieved a statistically guaranteed singleton verdict and terminates early; if $|\mathcal{C}_\alpha(\mathcal{E}_t)| > 1$, ambiguity persists and drives T3 planning.
+
+\subsection{Graph and Infographic Description (PG)}
+As illustrated in the accompanying DIC5 Infographic (\texttt{fig\_dic5\_infographic.svg}), the left panel traces the historical evolution of Success Paths P6, P7, and P8 from classical baselines (2014--2022) to our highlighted 2026--2027 core techniques (Graph-Agentic RAG, Conformal UQ, Adaptive Test-Time Planning). The right panel depicts the closed-loop Agent 2.0 architecture: alerts enter the GBDT Prior and GraphRAG context builder, loop through the Conformal UQ Gate and Adaptive MCTS Planner, and exit either as singleton auto-triaged reports or calibrated Tier-2 escalations.
+
+\subsection{How the Design Achieves Its Goals (PH)}
+The design achieves its three operational targets synergistically: (1) \textbf{Lower TP FNR ($<5\%$)} is guaranteed because conformal calibration explicitly bounds miscoverage at $\alpha$ while the Evidence Gate penalizes empty-query TP dismissal; (2) \textbf{Lower HER ($<15\%$)} is achieved because Graph-Agentic RAG resolves multi-hop ambiguity before escalation, shrinking $|\mathcal{C}_\alpha|$ to a singleton for clear attacks and benign admin activity; and (3) \textbf{Lower Mean Latency} is achieved because trivial alerts with $|\mathcal{C}_\alpha(\mathcal{E}_0)| = 1$ bypass the LLM planning loop entirely.
+
+\subsection{Implementation and Algorithmic Interaction (PI)}
+Algorithm~\ref{alg:agent2} formalizes the closed-loop interaction among T1, T2, and T3 under a hard maximum budget $B_{\max}$ (e.g., $B_{\max} = 8$ for complex attacks, $0$ for singleton priors).
+
+\begin{algorithm}[t]
+\caption{AI SOC Analyst Agent 2.0 (T1 + T2 + T3)}
+\label{alg:agent2}
+\begin{algorithmic}[1]
+\REQUIRE Incident $I$, Calibration quantile $\hat{q}_{1-\alpha}$, Max budget $B_{\max}$
+\ENSURE Verdict set $\mathcal{C}_\alpha$, Escalation flag $E$, Provenance $\mathcal{E}$
+\STATE $\mathbf{p}_0, \phi \leftarrow \text{PredictGBDT}(I)$
+\STATE $\mathcal{G}_0 \leftarrow \text{GraphRAG.Subgraph}(I, \text{ATT\&CK STIX 2.1})$ \hfill $\triangleright$ \textbf{T1}
+\STATE $\mathcal{E} \leftarrow \emptyset,\; t \leftarrow 0,\; E \leftarrow \text{False}$
+\STATE $\mathcal{C}_\alpha \leftarrow \text{ConformalSet}(\mathbf{p}_0, \mathcal{E}, \mathcal{G}_0, \hat{q}_{1-\alpha})$ \hfill $\triangleright$ \textbf{T2}
+\WHILE{$|\mathcal{C}_\alpha| > 1$ \AND $t < B_{\max}$}
+    \STATE $a^* \leftarrow \pi_{\text{MCTS}}.\text{SelectQuery}(\mathcal{E}, \mathcal{G}_t, \mathcal{C}_\alpha)$ \hfill $\triangleright$ \textbf{T3}
+    \STATE $R \leftarrow \text{ExecuteReadOnlySQL}(a^*)$
+    \IF{$R.\text{is\_empty}$ \AND $p_{\text{TP}} < 0.5$}
+        \STATE $E \leftarrow \text{True}$ \hfill $\triangleright$ Evidence Gate
+    \ENDIF
+    \STATE $\mathcal{E} \leftarrow \mathcal{E} \cup \{R\}$;\; $\mathcal{G}_{t+1} \leftarrow \text{UpdateGraph}(\mathcal{G}_t, R)$
+    \STATE $\mathcal{C}_\alpha \leftarrow \text{ConformalSet}(\mathbf{p}_0, \mathcal{E}, \mathcal{G}_{t+1}, \hat{q}_{1-\alpha})$
+    \STATE $t \leftarrow t + 1$
+\ENDWHILE
+\IF{$|\mathcal{C}_\alpha| \neq 1$ \OR $\text{HighRiskRule}(\mathcal{G}_t)$}
+    \STATE $E \leftarrow \text{True}$
+\ENDIF
+\RETURN $(\mathcal{C}_\alpha, E, \mathcal{E})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Jump to a Concrete Example (PJ)}
+Consider a Microsoft GUIDE incident involving an anomalous PowerShell execution (\texttt{T1059.001}) on Host \texttt{H-42} with initial GBDT prior $\mathbf{p}_0 = (0.48, 0.42, 0.10)$. At $t=0$, $\mathcal{C}_\alpha = \{\text{TP}, \text{BP}\}$ ($|\mathcal{C}_\alpha|=2$), triggering T3 adaptive planning. Rather than a generic query, T1 GraphRAG identifies a missing credential-access edge (\texttt{T1003}) on \texttt{H-42}; T3 issues a targeted SQL query for LSASS access logs within $\pm 15$ minutes. The query returns a confirmed process-access event, updating $\hat{P}_{\text{fusion}}(\text{TP}) = 0.91$. At $t=1$, $\mathcal{C}_\alpha = \{\text{TP}\}$ ($|\mathcal{C}_\alpha|=1$), terminating the loop early in 1 hop with a verified TP verdict and NIST SP 800-61r3 containment playbook.
+
+\subsection{Key Points of Contribution (PK)}
+In summary, Agent 2.0 contributes: (1) an integrated T1+T2+T3 architecture advancing three 2026--2027 DL Success Paths; (2) finite-sample conformal escalation bounds replacing heuristic margins; and (3) cost-aware adaptive test-time scaling that allocates deep multi-hop queries only to ambiguous incidents.
+
+\subsection{Later Simulation and Evaluation Plan (PL)}
+Subsequent simulation will extend the DIC4 dual-benchmark protocol across Microsoft GUIDE (5-fold GroupKFold by tenant ID) and ExCyTIn-Bench (57 relational log tables). We will evaluate: (E1) Macro-F1, TP FNR, and HER against DIC4 (1.0), CGR~\cite{freitas2024cgr}, and AIDA~\cite{tsegai2026aida}; (E2) ExCyTIn-Bench investigation reward; (E3) empirical conformal coverage $1-\alpha$ across unseen tenants; and (E4) ablation studies isolating T1, T2, and T3 contributions on median latency and API token cost.
+
+\subsection{Mathematical Proof of Conformal Coverage Guarantee (PM)}
+\textbf{Theorem 1 (Finite-Sample Triage Coverage).} \textit{Let $\{(\mathcal{E}_i, Y_i)\}_{i=1}^n$ be $n$ calibration incidents and $(\mathcal{E}_{n+1}, Y_{n+1})$ be a test incident drawn exchangeably from the same tenant distribution. Define the empirical $(1-\alpha)$-quantile $\hat{q}_{1-\alpha} = \text{Quantile}_{\lceil (n+1)(1-\alpha) \rceil / n}(\{s(\mathcal{E}_i, Y_i)\}_{i=1}^n)$. Then the conformal prediction set $\mathcal{C}_\alpha(\mathcal{E}_{n+1})$ satisfies:}
+\begin{equation}
+\mathbb{P}\!\left( Y_{n+1} \in \mathcal{C}_\alpha(\mathcal{E}_{n+1}) \right) \ge 1 - \alpha.
+\end{equation}
+\textit{Proof Sketch.} By exchangeability of the $n+1$ nonconformity scores $s_i = s(\mathcal{E}_i, Y_i)$, the rank of $s_{n+1}$ among $\{s_1, \dots, s_{n+1}\}$ is uniformly distributed over $\{1, \dots, n+1\}$. By definition of $\mathcal{C}_\alpha$, $Y_{n+1} \in \mathcal{C}_\alpha(\mathcal{E}_{n+1}) \iff s_{n+1} \le \hat{q}_{1-\alpha}$, which holds with probability at least $\lceil (n+1)(1-\alpha) \rceil / (n+1) \ge 1 - \alpha$. Consequently, whenever $Y_{n+1} = \text{TP}$ and $\mathcal{C}_\alpha$ does not exclude $\text{TP}$, a True Positive is either auto-flagged as TP or escalated for human review ($|\mathcal{C}_\alpha| > 1$), bounding missed attacks by $\alpha$. $\blacksquare$

@@ -1,0 +1,46 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{AI SOC Analyst Agent 2.0: Conformal Uncertainty-Driven Graph-Agentic RAG and Adaptive Test-Time Planning for Enterprise Alert Triage}
+
+\author{
+\IEEEauthorblockN{En-Ping Su$^{*}$, Yu Chou$^{\dagger}$, Ching-Chi Yuan$^{\ddagger}$, and Yu-Hsuan Hsiao$^{\S}$}
+\IEEEauthorblockA{Department of Information and Computer Engineering\\
+National AIoT Research Laboratory, Taipei, Taiwan\\
+$^{*}$suep@aiot.edu.tw, $^{\dagger}$chouy@aiot.edu.tw, $^{\ddagger}$yuanch@aiot.edu.tw, $^{\S}$hsiaoyh@aiot.edu.tw}
+}
+
+\maketitle
+
+\begin{abstract}
+Modern Security Operations Centers (SOCs) face severe alert fatigue, with Benign Positives (49.0\%) and False Positives (30.4\%) dominating enterprise telemetry such as Microsoft GUIDE. While our prior baseline (AI SOC Analyst Agent 1.0) integrated calibrated Gradient Boosted Decision Trees (GBDT), flat MITRE ATT\&CK retrieval-augmented generation (RAG), and a bounded ReAct loop ($B \le 5$) with an explicit Evidence Gate---reducing True Positive False Negative Rate (TP FNR) from 40.4\% to 6.8\%---three structural bottlenecks remain: (1) flat dense RAG fragments multi-hop kill-chain reasoning across relational logs, (2) heuristic fusion lacks finite-sample coverage guarantees under cross-tenant distribution shift, and (3) a static hop budget ($B \le 5$) wastes compute on trivial alerts while truncating complex investigations. Advancing along three 2026--2027 Deep Learning Success Paths (Knowledge-Augmented Agentic Reasoning, Uncertainty Quantification, and Adaptive Test-Time Compute), this work proposes \textbf{AI SOC Analyst Agent 2.0}, uniting \textbf{Kill-Chain Graph-Agentic RAG (T1)}, \textbf{Distribution-Free Conformal Prediction (T2)}, and \textbf{Uncertainty-Driven Adaptive Test-Time Planning (T3)}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Security Operations Center, Graph-Agentic RAG, Conformal Prediction, Adaptive Test-Time Planning, MITRE ATT\&CK, Human-in-the-Loop.
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_proposed_scheme}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
